@@ -1,4 +1,4 @@
-public class Student {
+class Student {
 
     private int studentId;
     private String firstName;
@@ -42,8 +42,10 @@ public class Student {
 
     @Override
     public String toString() {
-        return "ID: " + studentId +
-               ", Name: " + firstName + " " + lastName +
-               ", GPA: " + gpa;
+        return "\n---------------------------------\n" +
+               "ID: " + studentId + "\n" +
+               "Name: " + firstName + " " + lastName + "\n" +
+               "GPA: " + gpa + "\n" +
+               "---------------------------------";
     }
 }

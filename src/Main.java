@@ -12,83 +12,128 @@ public class Main {
                 System.out.print(prompt);
                 return Integer.parseInt(scanner.nextLine());
             } catch (Exception e) {
-                System.out.println("Invalid input. Enter a number.");
+                System.out.println("Invalid number. Try again.");
             }
         }
     }
 
-    private static double safeDoubleInput(String prompt) {
+    private static double safeGpaInput(String prompt) {
 
         while (true) {
             try {
                 System.out.print(prompt);
-                return Double.parseDouble(scanner.nextLine());
+                double gpa = Double.parseDouble(scanner.nextLine());
+
+                if (gpa < 0 || gpa > 4) {
+                    System.out.println("GPA must be between 0.0 and 4.0.");
+                    continue;
+                }
+
+                return gpa;
+
             } catch (Exception e) {
-                System.out.println("Invalid number.");
+                System.out.println("GPA must be a number.");
             }
         }
     }
 
-    public static void main(String[] args) {
-
-        manager.loadFromFile(); // Load saved students when program starts
+    private static String safeNameInput(String prompt) {
 
         while (true) {
 
-            System.out.println("\n===== Student Records Manager =====");
-            System.out.println("1. Add Student");
-            System.out.println("2. List Students");
-            System.out.println("3. Search Student By ID");
-            System.out.println("4. Update Student");
-            System.out.println("5. Remove Student");
-            System.out.println("6. Sort Students By ID");
-            System.out.println("7. Average GPA");
-            System.out.println("8. Quit");
+            System.out.print(prompt);
+            String name = scanner.nextLine().trim();
+
+            if (name.length() < 3) {
+                System.out.println("Name must be at least 3 letters.");
+                continue;
+            }
+
+            if (!name.matches("[a-zA-Z]+")) {
+                System.out.println("Name can only contain letters.");
+                continue;
+            }
+
+            return name;
+        }
+    }
+
+    private static void printMenu() {
+
+        System.out.println("\n==================================");
+        System.out.println("        STUDENT MANAGER");
+        System.out.println("==================================");
+        System.out.println("1. Add Student");
+        System.out.println("2. List Students");
+        System.out.println("3. Search Student By ID");
+        System.out.println("4. Update Student");
+        System.out.println("5. Remove Student");
+        System.out.println("6. Sort Students By ID");
+        System.out.println("7. Average GPA");
+        System.out.println("8. Quit");
+        System.out.println("==================================");
+    }
+
+    public static void main(String[] args) {
+
+        manager.loadFromFile();
+
+        while (true) {
+
+            printMenu();
 
             int choice = safeIntInput("Choose option: ");
 
             switch (choice) {
 
                 case 1 -> {
+
                     int id = safeIntInput("Student ID: ");
 
-                    System.out.print("First Name: ");
-                    String fn = scanner.nextLine();
+                    String firstName = safeNameInput("First Name: ");
+                    String lastName = safeNameInput("Last Name: ");
 
-                    System.out.print("Last Name: ");
-                    String ln = scanner.nextLine();
+                    double gpa = safeGpaInput("GPA: ");
 
-                    double gpa = safeDoubleInput("GPA: ");
-
-                    Student student = new Student(id, fn, ln, gpa);
+                    Student student = new Student(id, firstName, lastName, gpa);
 
                     if (manager.addStudent(student)) {
-                        System.out.println("Student added.");
+                        System.out.println("\nStudent added successfully.");
                     } else {
-                        System.out.println("Duplicate ID. Not added.");
+                        System.out.println("\nDuplicate ID. Student not added.");
                     }
                 }
 
-                case 2 -> manager.listStudents();
+                case 2 -> {
+                    System.out.println("\n========== STUDENT LIST ==========");
+                    manager.listStudents();
+                    System.out.println("==================================");
+                }
 
                 case 3 -> {
+
                     int id = safeIntInput("Enter ID to search: ");
                     Student result = manager.searchByIdRecursive(id, 0);
 
-                    if (result != null)
+                    if (result != null) {
+                        System.out.println("\n----------- STUDENT FOUND -----------");
                         System.out.println(result);
-                    else
+                        System.out.println("-------------------------------------");
+                    } else {
                         System.out.println("Student not found.");
+                    }
                 }
 
                 case 4 -> {
+
                     int id = safeIntInput("Enter ID to update: ");
                     manager.updateStudent(id, scanner);
                 }
 
                 case 5 -> {
+
                     int id = safeIntInput("Enter ID to remove: ");
-                    manager.removeStudent(id);
+                    manager.removeStudent(id, scanner);
                 }
 
                 case 6 -> manager.sortStudents();
@@ -96,7 +141,9 @@ public class Main {
                 case 7 -> manager.averageGpa();
 
                 case 8 -> {
-                    manager.saveToFile(); // Save before exiting
+
+                    manager.saveToFile();
+                    System.out.println("\nSaving students...");
                     System.out.println("Program exited.");
                     return;
                 }

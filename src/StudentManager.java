@@ -97,17 +97,28 @@ class StudentManager {
         return searchByIdRecursive(id, index + 1);
     }
 
-    public void removeStudent(int id) {
+    public void removeStudent(int id, Scanner scanner) {
 
-        Student target = searchByIdRecursive(id, 0);
+    Student target = searchByIdRecursive(id, 0);
 
-        if (target != null) {
-            students.remove(target);
-            System.out.println("Student removed.");
-        } else {
-            System.out.println("Student not found.");
-        }
+    if (target == null) {
+        System.out.println("Student not found.");
+        return;
     }
+
+    System.out.println("\nStudent Found:");
+    System.out.println(target);
+
+    System.out.print("Are you sure you want to delete this student? (y/n): ");
+    String confirm = scanner.nextLine().trim().toLowerCase();
+
+    if (confirm.equals("y") || confirm.equals("yes")) {
+        students.remove(target);
+        System.out.println("Student removed.");
+    } else {
+        System.out.println("Deletion cancelled.");
+    }
+}
 
     public void updateStudent(int id, Scanner scanner) {
 
